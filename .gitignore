@@ -1,0 +1,8 @@
+node_modules/
+work/
+evidence/
+coverage/
+*.log
+*.tgz
+.env
+.env.*

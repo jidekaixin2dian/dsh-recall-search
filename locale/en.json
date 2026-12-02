@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Recall Search",
+    "description": "Spotlight-style cross-workspace recall search for DSH sessions, with live readonly preview and snippet quoting."
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "name": "@jidekaixin2dian/dsh-recall-search",
+  "version": "0.1.0-alpha.1",
+  "description": "Spotlight-style cross-workspace recall search for DSH sessions, with snippet quoting into the composer.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/client.js",
+    "lib/contract.js",
+    "lib/index.js",
+    "lib/index-lifecycle.js",
+    "lib/index-store.js",
+    "lib/index-worker.js",
+    "lib/indexer.js",
+    "lib/live.js",
+    "lib/search.js",
+    "lib/search-text.js",
+    "lib/session-source.js",
+    "lib/storage-path.js",
+    "lib/worker-client.js",
+    "locale/en.json",
+    "locale/zh.json",
+    "cordis.patch.yml",
+    "docs/host-client-contract.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "lint": "eslint \"lib/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "search",
+    "session",
+    "recall"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jidekaixin2dian/dsh-recall-search.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "dsh": "0.2.3-alpha.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "typescript": "^7.0.2"
+  }
+}
