@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -9,7 +10,7 @@ import { IndexDisk } from '../../lib/index-worker.js'
 import { indexSession } from '../../lib/indexer.js'
 import { SessionSource } from '../../lib/session-source.js'
 import { profileScope } from '../../lib/storage-path.js'
-import { assistant, attachment, deferred, error, eventually, host, human, owner, structural, synthetic, testProfile, text, title, value } from '../fixtures/corpus.mjs'
+import { assistant, attachment, deferred, error, eventually, host, human, owner, structural, synthetic, testProfile, text, title, value, ownResource } from '../fixtures/corpus.mjs'
 
 const activeQuery = 'index/query'
 
@@ -431,6 +432,49 @@ test('profile paths reject traversal, junction or symlink redirection and hard-l
   const refused = host(t, c)
   assert.equal((await refused.stats()).reason, 'recall/storage-unsafe')
   assert.equal(fs.readFileSync(path.join(target, 'sentinel'), 'utf8'), 'untouched')
+})
+
+test('a private configured cache remains usable when the profile path grants another principal deletion', async t => {
+  const f = testProfile(t)
+  if (process.platform === 'win32') {
+    const icacls = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'icacls.exe')
+    execFileSync(icacls, [f.home, '/grant', '*S-1-15-2-1:(DC,DE)'], { windowsHide: true, stdio: 'pipe' })
+  } else {
+    fs.chmodSync(f.home, 0o770)
+  }
+  const c = synthetic(f.profile)
+  c.add('test-session', [human(0, 'private searchable text')])
+  const defaults = host(t, c)
+  assert.equal((await defaults.stats()).reason, 'recall/storage-unsafe')
+  await defaults.lifecycle.dispose()
+
+  const deniedCache = path.join(f.home, 'denied-cache')
+  const rejected = host(t, c, { cacheDirectory: deniedCache })
+  assert.equal((await rejected.stats()).reason, 'recall/storage-unsafe')
+  assert.equal(fs.existsSync(deniedCache), false)
+  await rejected.lifecycle.dispose()
+
+  const cacheParent = process.env.DSH_RECALL_TEST_CACHE_PARENT ?? f.run
+  const cacheDirectory = path.resolve(cacheParent, 'recall-cache-' + path.basename(f.run))
+  assert.equal(fs.existsSync(cacheDirectory), false)
+  const fresh = host(t, c, { cacheDirectory })
+  const configured = host(t, c, { cacheDirectory })
+  ownResource(t, () => {
+    if (!fs.existsSync(cacheDirectory)) return
+    assert.equal(fs.realpathSync.native(cacheDirectory), cacheDirectory)
+    fs.rmSync(cacheDirectory, { recursive: true, maxRetries: 5, retryDelay: 100 })
+  })
+  assert.equal((await fresh.stats()).state, 'paused')
+  await fresh.lifecycle.dispose()
+
+  assert.equal((await configured.stats()).state, 'paused')
+  const built = await configured.build()
+  assert.equal(built.build.status, 'succeeded')
+  assert.match(built.storageLocation, /^<cacheDirectory>\//u)
+  const index = path.join(cacheDirectory, 'dsh-recall-search', profileScope(f.profile).key, 'index.sqlite')
+  assert.equal(fs.statSync(index).isFile(), true)
+  assert.deepEqual(value(await configured.ask(activeQuery, { mode: 'exact', query: 'searchable' }))
+    .groups.map(group => group.sessionId), ['test-session'])
 })
 
 test('profile scope isolates separate indexes and their search generations', async t => {

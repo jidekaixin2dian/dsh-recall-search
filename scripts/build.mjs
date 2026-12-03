@@ -23,7 +23,7 @@ function checkProcess(executable, args, label, extra = {}) {
 
 const manifest = json('package.json')
 assert.equal(manifest.name, '@jidekaixin2dian/dsh-recall-search')
-assert.match(manifest.version, /^0\.1\.0(?:-alpha\.1)?$/u)
+assert.match(manifest.version, /^0\.1\.0(?:-alpha\.[1-9]\d*)?$/u)
 assert.equal(manifest.type, 'module')
 assert.equal(manifest.engines.dsh, '0.2.3-alpha.2')
 assert.deepEqual(manifest.dependencies, {})

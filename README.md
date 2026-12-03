@@ -18,6 +18,18 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 
 在「索引与隐私」里可以查看覆盖率、增量同步、重建、暂停或清空索引。
 
+### 自定义索引目录
+
+默认目录的权限校验失败时，可在对应 Profile 的 `cordis.patch.yml` 中指定一个专用目录，再重启 DSH。
+
+```yaml
+- id: dsh-recall-search
+  config:
+    cacheDirectory: "D:/RecallIndex"
+```
+
+填写本地绝对路径。Recall 会创建专用索引目录，并核验该位置及其上级目录的权限。首次使用自定义目录时，在「索引与隐私」点「增量同步」。每个目录独立保存索引和暂停状态。如需清除旧索引，请在切换目录前清空。
+
 ## Install and use
 
 The preview supports DSH `0.2.3-alpha.2`. In Desktop, open Plugins, choose **Install a third-party plugin**, enter `github:jidekaixin2dian/dsh-recall-search`, and select **Enable now** after installing. On Web, use the command above with Node.js 24 and restart DSH Web after installation.
@@ -35,9 +47,11 @@ npm test
 
 `npm run build` 校验 Host 入口、Client 语法、patch、locale、依赖锁和 npm 实际打包清单。`npm test` 使用合成会话和独立 SQLite，覆盖检索、请求权限、生命周期及引用复核。
 
+Windows 上若测试工作区的继承权限不适合存放自定义索引，可把 `DSH_RECALL_TEST_CACHE_PARENT` 指向受保护的测试目录后再运行 `npm test`。
+
 ## 索引和会话
 
-- 派生索引保存在 `<DSH_HOME>/cache/dsh-recall-search/<profile-key>/index.sqlite`。来源始终通过 DSH 官方会话服务读取。
+- 派生索引默认保存在 `<DSH_HOME>/cache/dsh-recall-search/<profile-key>/index.sqlite`。来源始终通过 DSH 官方会话服务读取。
 - 使用原生 SQLite 持久化后端时，等待原生迁移的旧 JSONL 会话会计入部分覆盖。
 - Host 启动后对账，并合并会话变更事件。手动全量构建在影子库完成后切换。清空会暂停索引。重启后继续保持暂停，直到用户显式构建。
 - 搜索以会话分页。每组先展示最多两条命中，其余由展开端点加载。UI 可分别展示索引覆盖率和候选截断提示。
