@@ -32,7 +32,7 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 
 ## 把旧消息带进新草稿
 
-1. **先打开要继续写的对话。** 在「设置 → Recall」点「打开 Recall 搜索」。侧栏底部空闲时也可直接点 **Recall**。快捷键是 `Ctrl+Alt+Shift+F`（macOS：`⌘⌥⇧F`）。
+1. **先打开要继续写的对话。** 在「设置 → Recall」点「打开 Recall 搜索」。也可以直接点侧栏的 **Recall**。底部有其他插件入口时，Recall 会移到「新建会话」下方。快捷键是 `Ctrl+Alt+Shift+F`（macOS：`⌘⌥⇧F`）。
 2. **搜一个记得的词。** 默认搜当前 Profile 下你能访问的工作区，结果按会话分组。结果太多就按工作区、发言人（我 / AI）或时间筛选。找命令原文可选「精确」，记不清拼写可试「模糊」。
 3. **点一条消息看前后文。** 需要整条就点「引用到当前草稿」；只需要一句，就拖选那句话，点「引用所选片段」。原来的草稿还在，什么时候发送由你决定。
 
@@ -64,7 +64,7 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 Recall finds an old DSH message across workspaces in the same profile and lets you quote it in another conversation. Search a title, message, or attachment name, then open a result to read the surrounding exchange.
 
 - **Install:** For DSH `0.2.3-alpha.2`, open **Plugins → Install a third-party plugin** in Desktop, enter `github:jidekaixin2dian/dsh-recall-search`, and select **Enable now**. On Web, use Node.js 24, run the [npm command above](#安装) for your profile, and restart DSH Web.
-- **Quote:** Open the conversation you want to write in, then go to **Settings → Recall** and select **Open Recall Search**. You can also click **Recall** at the bottom of the sidebar when that space is free. Search for a word you remember and open a matching message. Quote the whole message, or highlight just the passage you need. It goes into your draft without sending it.
+- **Quote:** Open the conversation you want to write in, then go to **Settings → Recall** and select **Open Recall Search**. You can also click **Recall** in the sidebar. If another plugin uses the bottom of the sidebar, Recall moves below **New session**. Search for a word you remember and open a matching message. Quote the whole message, or highlight just the passage you need. It goes into your draft without sending it.
 - **Missing results?** Check coverage in **Settings → Recall** or in the search panel's **Index & Privacy**. The settings page links to the project and issue tracker. Start an incremental sync if the index is empty or paused. Clearing the index keeps your conversations and pauses future indexing.
 
 <details>
