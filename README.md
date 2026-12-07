@@ -10,7 +10,7 @@
 
 ## 安装
 
-当前预览版为 [0.1.0-alpha.2](https://www.npmjs.com/package/@jidekaixin2dian/dsh-recall-search/v/0.1.0-alpha.2)，适配 **DSH 0.2.3-alpha.2**。
+当前预览版为 [0.1.0-alpha.3](https://www.npmjs.com/package/@jidekaixin2dian/dsh-recall-search/v/0.1.0-alpha.3)，适配 **DSH 0.2.3-alpha.2**。
 
 **Desktop**：打开「插件」→「安装第三方插件」，粘贴下面的地址。安装完成后点「立即启用」。
 
@@ -21,7 +21,7 @@ github:jidekaixin2dian/dsh-recall-search
 **Web**：使用 Node.js 24，在运行 DSH Web 的机器上执行下面的命令，然后重启 DSH Web。命令中的 `web` 是安装目标；如果你用的是自己命名的 Profile，就换成它的名字。
 
 ```sh
-dsh plugin --profile web add @jidekaixin2dian/dsh-recall-search@0.1.0-alpha.2 --registry=https://registry.npmjs.org
+dsh plugin --profile web add @jidekaixin2dian/dsh-recall-search@0.1.0-alpha.3 --registry=https://registry.npmjs.org
 ```
 
 也可以改用 GitHub 安装，任选一种即可：
@@ -32,7 +32,7 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 
 ## 把旧消息带进新草稿
 
-1. **先打开要继续写的对话。** 点侧栏底部的 **Recall**，或按 `Ctrl+Alt+Shift+F`（macOS：`⌘⌥⇧F`）。
+1. **先打开要继续写的对话。** 在「设置 → Recall」点「打开 Recall 搜索」。侧栏底部空闲时也可直接点 **Recall**。快捷键是 `Ctrl+Alt+Shift+F`（macOS：`⌘⌥⇧F`）。
 2. **搜一个记得的词。** 默认搜当前 Profile 下你能访问的工作区，结果按会话分组。结果太多就按工作区、发言人（我 / AI）或时间筛选。找命令原文可选「精确」，记不清拼写可试「模糊」。
 3. **点一条消息看前后文。** 需要整条就点「引用到当前草稿」；只需要一句，就拖选那句话，点「引用所选片段」。原来的草稿还在，什么时候发送由你决定。
 
@@ -40,7 +40,7 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 
 ## 想找的对话没出现？
 
-打开「索引与隐私」看覆盖范围。首次使用还没建好索引，或之前暂停过，点「增量同步」。显示「部分覆盖」时，当前结果还不全；如果旧会话仍在等待 DSH 迁移，也可能暂时搜不到。
+在「设置 → Recall」或搜索面板的「索引与隐私」查看覆盖范围。Recall 设置页的顶部有项目和反馈入口。首次使用还没建好索引，或之前暂停过，点「增量同步」。显示「部分覆盖」时，当前结果还不全；如果旧会话仍在等待 DSH 迁移，也可能暂时搜不到。
 
 搜索在运行 DSH 的机器上完成，不调用模型。点「清除索引」只会删掉 Recall 的搜索缓存，不动原始会话。同步也会暂停，重启后仍保持暂停，直到你再次同步或重建。
 
@@ -64,8 +64,8 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 Recall finds an old DSH message across workspaces in the same profile and lets you quote it in another conversation. Search a title, message, or attachment name, then open a result to read the surrounding exchange.
 
 - **Install:** For DSH `0.2.3-alpha.2`, open **Plugins → Install a third-party plugin** in Desktop, enter `github:jidekaixin2dian/dsh-recall-search`, and select **Enable now**. On Web, use Node.js 24, run the [npm command above](#安装) for your profile, and restart DSH Web.
-- **Quote:** Open the conversation you want to write in, then click **Recall** at the bottom of the sidebar. Search for a word you remember and open a matching message. Quote the whole message, or highlight just the passage you need. It goes into your draft without sending it.
-- **Missing results?** Check **Index & Privacy** for coverage. Start an incremental sync if the index is empty or paused. Clearing the index keeps your conversations and pauses future indexing.
+- **Quote:** Open the conversation you want to write in, then go to **Settings → Recall** and select **Open Recall Search**. You can also click **Recall** at the bottom of the sidebar when that space is free. Search for a word you remember and open a matching message. Quote the whole message, or highlight just the passage you need. It goes into your draft without sending it.
+- **Missing results?** Check coverage in **Settings → Recall** or in the search panel's **Index & Privacy**. The settings page links to the project and issue tracker. Start an incremental sync if the index is empty or paused. Clearing the index keeps your conversations and pauses future indexing.
 
 <details>
 <summary>开发与本地验证</summary>
