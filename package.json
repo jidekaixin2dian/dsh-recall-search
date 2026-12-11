@@ -1,7 +1,7 @@
 {
   "name": "@jidekaixin2dian/dsh-recall-search",
   "version": "0.1.0",
-  "description": "Spotlight-style cross-workspace recall search for DSH sessions, with snippet quoting into the composer.",
+  "description": "Find a message from an earlier DSH session and quote it in your current draft.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
