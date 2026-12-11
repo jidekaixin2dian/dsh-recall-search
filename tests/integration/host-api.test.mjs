@@ -143,6 +143,26 @@ test('an unbuilt or already dirty live source cannot return a quote after its ob
   assert.notEqual(after.hash, before.hash)
 })
 
+test('a late search hit opens near the matching text and resolves only the selected passage', async t => {
+  const corpus = synthetic(testProfile(t).profile)
+  const text = 'line '.repeat(3700) + 'Unique late marker: quote only the tail.'
+  corpus.add('long-source', [human(0, 'Before'), human(1, text), human(2, 'After')])
+  const api = host(t, corpus)
+  await api.build()
+  const result = value(await api.ask('index/query', { query: 'Unique late marker', mode: 'exact' }))
+  const hit = result.items[0]
+  assert(hit.snippetStart > 16384)
+  const location = { sessionId: hit.sessionId, seq: hit.seq }
+  const preview = value(await api.ask(previewEndpoint, { ...location, textOffset: hit.snippetStart, before: 1, after: 1 }))
+  assert.equal(preview.before[0].text, 'Before')
+  assert.equal(preview.after[0].text, 'After')
+  const passage = 'quote only the tail.'
+  assert(preview.message.text.includes('Unique late marker'))
+  const start = preview.message.start + preview.message.text.indexOf(passage)
+  assert.equal(value(await api.ask(resolveEndpoint, { ...location, expectedHash: preview.hash,
+    start, end: start + passage.length })).text, passage)
+})
+
 test('an official SQLite backend legacy cold source remains out of indexing and live reads', async t => {
   const c = synthetic(testProfile(t).profile)
   c.add('migratable', [human(0, 'old standalone file')], { live: false })
