@@ -21,7 +21,8 @@ export function workDirectory(name) {
 }
 
 export function testProfile(t) {
-  const parent = workDirectory('recall-tests')
+  const configured = process.env.DSH_RECALL_TEST_CACHE_PARENT
+  const parent = configured ? fs.realpathSync.native(configured) : workDirectory('recall-tests')
   const run = fs.mkdtempSync(path.join(parent, 'case-'))
   const home = path.join(run, 'home')
   const dir = path.join(home, 'profiles', 'web')
@@ -43,12 +44,12 @@ export function text(value) { return { type: 'text', text: value } }
 export function attachment(name, type = 'file') { return { type, attachment: { name, id: 'opaque-test-id', path: 'hidden-attachment-path' } } }
 
 export function human(seq, value, { time = 100 + seq, source = 'user', content = [text(value)], ...extra } = {}) {
-  return { seq, time, type: 'user/message', surfaceOp: 'append', data: { id: `u-${seq}`, source: { kind: source }, content }, ...extra }
+  return { seq, time, type: 'user/message', surfaceOp: 'append', data: { id: `u-${seq}`, role: 'user', source: { kind: source }, content }, ...extra }
 }
 
 export function assistant(seq, value, { time = 100 + seq, interrupted = false, content = [text(value)], ...extra } = {}) {
   return { seq, time, type: 'assistant/message', surfaceOp: 'append',
-    data: { message: { id: `a-${seq}`, content }, interrupted, stream: [{ arguments: 'hidden-stream' }] }, ...extra }
+    data: { message: { id: `a-${seq}`, role: 'assistant', source: { kind: 'agent' }, content }, interrupted, stream: [{ arguments: 'hidden-stream' }] }, ...extra }
 }
 
 export function title(seq, value, time = 100 + seq) {

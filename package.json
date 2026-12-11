@@ -1,6 +1,6 @@
 {
   "name": "@jidekaixin2dian/dsh-recall-search",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0",
   "description": "Spotlight-style cross-workspace recall search for DSH sessions, with snippet quoting into the composer.",
   "type": "module",
   "main": "lib/index.js",
