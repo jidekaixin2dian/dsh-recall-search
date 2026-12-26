@@ -38,6 +38,16 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 
 会话标题、消息正文和附件名都能搜；附件里的内容不参与搜索。只匹配到标题时，没有消息正文可引用。
 
+### 用位置和日期缩小范围
+
+以下功能在源码版中提供，npm 0.1.0 尚未包含。升级时请一起更新 Host 和 Client，已有索引可继续使用。
+
+例如，想找上个月收到的 `验收清单.xlsx`，可以搜 `验收清单`，打开「筛选」，把「搜索位置」切到「附件名」，再用「自定义日期」选上个月的首日和末日。点开命中后，预览会标出匹配的文件名。引用仍只取该条消息的正文。
+
+- 「搜索位置」默认选「全部」，也可以只查会话标题、消息正文或附件名。只查标题时会暂时停用发言人条件，切回消息后自动恢复。
+- 自定义日期按浏览器所在时区计算，包含起止两天。只填一端也可以。只查标题时按标题更新时间筛选。
+- 工作区多时可在下拉框中选择。超过 100 个时点「加载更多工作区」。收起筛选后，状态栏仍显示当前条件。点「清空筛选」可保留关键词并恢复全部范围。
+
 ## 想找的对话没出现？
 
 在「设置 → Recall」或搜索面板的「索引与隐私」查看覆盖范围。Recall 设置页的顶部有项目和反馈入口。首次使用还没建好索引，或之前暂停过，点「增量同步」。显示「部分覆盖」时，当前结果还不全；如果旧会话仍在等待 DSH 迁移，也可能暂时搜不到。
@@ -64,6 +74,10 @@ Recall finds an old DSH message across workspaces in the same profile and lets y
 - **Quote:** Open the conversation you want to write in, then go to **Settings → Recall** and select **Open Recall Search**. You can also click **Recall** in the sidebar. If another plugin uses the bottom of the sidebar, Recall moves below **New session**. Search for a word you remember and open a matching message. Long messages open near the match. Quote the whole message, or highlight just the passage you need. It goes into your draft without sending it.
 - **Missing results?** Check coverage in **Settings → Recall** or in the search panel's **Index & Privacy**. The settings page links to the project and issue tracker. Start an incremental sync if the index is empty or paused. Clearing the index keeps your conversations and pauses future indexing.
 
+**Filters in the source build** are available when you update both Host and Client. The npm 0.1.0 release predates these options. You can keep your existing index.
+
+Open **Filters → Search in** to search only session titles, message text, or attachment names. Title searches use the title update time and temporarily suspend the speaker filter. **Custom dates** includes both local calendar days and accepts either end on its own. Select **Load more workspaces** to go beyond the first 100. Matching filenames are highlighted in the preview. Quoting inserts only the message text.
+
 <details>
 <summary>开发与本地验证</summary>
 
@@ -77,7 +91,7 @@ npm run build
 npm test
 ```
 
-构建会检查插件入口和 npm 包内容。测试使用合成会话和独立的 SQLite 索引。在 Windows 上，如果工作目录允许其他账户删除文件，可将 `DSH_RECALL_TEST_CACHE_PARENT` 指向受保护的测试目录。
+构建会检查插件入口和 npm 包内容。测试使用合成会话和独立的 SQLite 索引，客户端交互测试通过 React 和 jsdom 挂载真实插件面板。在 Windows 上，如果工作目录允许其他账户删除文件，可将 `DSH_RECALL_TEST_CACHE_PARENT` 指向受保护的测试目录。
 
 用 `pwsh -File scripts/restart.ps1 -Verify` 可以在隔离环境中启动、验证并停止实例。加 `-Native` 可通过已安装的 DSH WebServer 测试，使用的仍是合成会话。
 

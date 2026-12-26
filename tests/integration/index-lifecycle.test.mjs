@@ -409,6 +409,20 @@ test('failed automatic corruption recovery stays degraded across restarts until 
   assert.equal((await retry.build({ full: true })).build.status, 'succeeded')
 })
 
+test('long profile paths support private directory creation, SQLite locking and indexed reads', async t => {
+  const { run } = testProfile(t)
+  const home = path.join(run, 'workspace-'.repeat(10), 'nested-'.repeat(12))
+  const dir = path.join(home, 'profiles', 'web')
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+  const c = synthetic({ home, dir })
+  c.add('deep', [human(0, 'long path sample')])
+  const api = host(t, c)
+  assert.equal((await api.stats()).reason, null)
+  assert.equal((await api.build()).messages, 1)
+  const result = value(await api.ask(activeQuery, { query: 'sample' }))
+  assert.deepEqual(result.items.map(hit => hit.sessionId), ['deep'])
+})
+
 test('profile paths reject traversal, junction or symlink redirection and hard-linked artifacts', async t => {
   const f = testProfile(t)
   assert.throws(() => profileScope({ home: f.home, dir: path.join(f.home, 'profiles', '..', '..', 'unexpected') }),

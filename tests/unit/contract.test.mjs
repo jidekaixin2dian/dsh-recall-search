@@ -55,6 +55,17 @@ test('query limits apply to Unicode scalar count, word count and strict filter t
   fails('index/stats', cycle, 'invalid-json')
 })
 
+test('search accepts a single known field and only applies role filters to messages', () => {
+  for (const field of ['title', 'text', 'attachment']) {
+    const input = { query: 'plan', field, ...(field !== 'title' && { roles: ['user'] }) }
+    assert.doesNotThrow(() => validate('index/query', input))
+  }
+  for (const field of ['body', 'attachments', 'all', '', null, false, ['text']]) {
+    fails('index/query', { query: 'plan', field })
+  }
+  fails('index/query', { query: 'plan', field: 'title', roles: ['assistant'] })
+})
+
 test('quote and preview reject impossible coordinates and retain UTF-16 scalar boundaries', () => {
   for (const payload of [{ seq: -0 }, { seq: 1.2 }, { seq: '1' }, { sessionId: 'x\u007f' },
     { sessionId: '🔎'.repeat(129) }, { textOffset: -1 }, { after: 6 }, { before: Infinity }]) {

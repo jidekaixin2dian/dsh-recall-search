@@ -75,6 +75,9 @@
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
+    "jsdom": "^27.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2"
   }
 }

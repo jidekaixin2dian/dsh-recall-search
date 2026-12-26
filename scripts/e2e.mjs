@@ -57,9 +57,18 @@ async function smoke(instance) {
   const expanded = value(await request('index/query/group', { searchId: exact.searchId, sessionId: exact.groups[0].sessionId }))
   assert.equal(expanded.totalHits, 1)
   assert.deepEqual(expanded.items, exact.items)
-  const titleOnly = value(await request('index/query', { query: 'Nebula quill', mode: 'exact' }))
+  const titleOnly = value(await request('index/query', { query: 'Nebula', mode: 'exact', field: 'title' }))
   assert.equal(titleOnly.items.length, 1)
   assert.equal(titleOnly.items[0].seq, null)
+  const messages = value(await request('index/query', { query: 'Nebula', field: 'text' }))
+  assert.deepEqual(messages.items.map(hit => hit.sessionId), ['recall-background'])
+  const files = { query: 'reference', field: 'attachment', roles: ['assistant'], since: 101, until: 101 }
+  const filePage = value(await request('index/query', files))
+  assert.deepEqual(filePage.items.map(hit => [hit.snippet, hit.attachmentIndex]), [['reference.md', 0]])
+  const fileRpc = await rpc(base, 'index/query', files, headers)
+  assert.deepEqual(value((await fileRpc.json()).result).items, filePage.items)
+  count += 1
+  error(await request('index/query', { ...files, field: 'text', searchId: filePage.searchId }, 409), 'stale-result')
   const typo = value(await request('index/query', { query: 'memroy', mode: 'fuzzy' }))
   assert.equal(typo.items[0].matchType, 'fuzzy')
   for (const query of ['excluded-private', 'private-fixture-tool']) {

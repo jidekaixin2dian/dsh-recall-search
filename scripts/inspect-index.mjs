@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import { profileScope, StoragePaths } from '../lib/storage-path.js'
+import { nativePath, profileScope, StoragePaths } from '../lib/storage-path.js'
 import { instanceAt, parsePort, readRun } from './dev-sync.mjs'
 
 export function inspectIndex(instance) {
@@ -13,7 +13,7 @@ export function inspectIndex(instance) {
   if (!fs.existsSync(file)) throw new Error('no isolated index')
   const storage = new StoragePaths(scope)
   assert.equal(storage.database('index.sqlite', true), file)
-  const db = new DatabaseSync(file, { readOnly: true, allowExtension: false })
+  const db = new DatabaseSync(nativePath(file), { readOnly: true, allowExtension: false })
   try {
     db.exec('PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; PRAGMA busy_timeout=100;')
     const version = db.prepare('PRAGMA user_version').get().user_version

@@ -143,6 +143,72 @@ test('independent titles, source merge, role/title time rules and attachment mat
   assert.deepEqual(search({ query: 'Needle', since: 300 }).groups.map(g => g.sessionId), ['title-only'])
 })
 
+test('matching fields stay independent within a message and never borrow title rank', async t => {
+  const c = synthetic()
+  c.add('shared', [
+    human(0, '', { content: [text('Plan body'), attachment('other.txt'), attachment('Plan.pdf')], time: 10 }),
+    assistant(1, 'Plan revision', { time: 11 }),
+    title(2, 'Plan for Friday', 30),
+  ])
+  c.add('newer', [human(0, 'Plan checklist', { time: 20 })])
+  const { search } = await storeOf(t, c)
+  for (const mode of ['exact', 'smart', 'fuzzy']) {
+    const query = { query: 'Plan', mode }
+    const titles = search({ ...query, field: 'title' })
+    assert.deepEqual(titles.hits.map(hit => [hit.sessionId, hit.kind, hit.seq]), [['shared', 'title', null]])
+    assert.deepEqual(titles.groups[0].titleRanges, [{ start: 0, end: 4 }])
+    assert.deepEqual(search({ ...query, field: 'title', until: 29 }).hits, [])
+    const messages = search({ ...query, field: 'text' })
+    assert.deepEqual(messages.hits.map(hit => hit.snippet), ['Plan checklist', 'Plan revision', 'Plan body'])
+    assert(messages.hits.every(hit => hit.matchSource === 'content'))
+    assert(messages.groups.every(group => group.titleRanges.length === 0))
+    const files = search({ ...query, field: 'attachment', roles: ['user'], since: 10, until: 10 })
+    assert.deepEqual(files.hits.map(hit => [hit.snippet, hit.attachmentIndex, hit.matchSource]), [['Plan.pdf', 1, 'content']])
+    assert.deepEqual(files.groups[0].titleRanges, [])
+    assert.deepEqual(search({ ...query, field: 'attachment', roles: ['assistant'] }).hits, [])
+  }
+})
+
+test('the field filter precedes the candidate cap even when other fields contain exact matches', async t => {
+  const c = synthetic()
+  c.add('files', [human(0, '', { time: 0, content: [text('notes'), attachment('Budget.pdf')] })])
+  c.add('noise', Array.from({ length: 510 }, (_, seq) => human(seq, '', {
+    content: [text('Budget BUDGET Budegt'), attachment('123.pdf')],
+  })))
+  const { search } = await storeOf(t, c)
+  for (const [mode, query, type] of [['exact', 'Budget', 'exact'], ['smart', 'BUDGET', 'phrase'], ['fuzzy', 'Budegt', 'fuzzy']]) {
+    const result = search({ query, mode, field: 'attachment' })
+    assert.equal(result.capped, false, mode)
+    assert.deepEqual(result.hits.map(hit => [hit.sessionId, hit.matchType]), [['files', type]], mode)
+  }
+})
+
+test('text search does not rank or fetch excluded attachment fields', async t => {
+  const c = synthetic()
+  c.add('document', [human(0, '', { content: [text('Ｆｉｎａｌ plan'), attachment('final plan.pdf')] })])
+  c.add('attachment-only', [human(0, '', { content: [attachment('final plan.pdf')] })])
+  const { db, ids, search } = await storeOf(t, c)
+  const q = { query: 'final plan', field: 'text' }
+  const selected = db.candidates(ids, q, Date.now() + 1000)
+  assert.deepEqual(selected.candidates.map(row => row.fields.map(field => field.raw)), [['Ｆｉｎａｌ plan']])
+  const { hits } = search(q)
+  assert.deepEqual(hits.map(hit => [hit.snippetField, hit.matchType]), [['text', 'phrase']])
+  assert.deepEqual(hits[0].ranges, [{ start: 0, end: 10 }])
+})
+
+test('large excluded bodies do not exhaust the attachment candidate byte budget', async t => {
+  const c = synthetic()
+  const body = text('🌊'.repeat(27_000))
+  for (let i = 0; i < 4; i += 1) {
+    c.add('long-' + i, Array.from({ length: 30 }, (_, seq) =>
+      human(seq, '', { content: [body, attachment('trip.png')] })))
+  }
+  const { search } = await storeOf(t, c)
+  const result = search({ query: 'trip', field: 'attachment', mode: 'exact' })
+  assert.equal(result.hits.length, 120)
+  assert.equal(result.capped, false)
+})
+
 test('ranges slice the display string at UTF-16 grapheme boundaries', async t => {
   const c = synthetic()
   c.add('unicode', [human(0, '…👩‍💻 e\u0301 ＡＢＣ'), title(1, '👋 👩‍💻 e\u0301')])
@@ -230,6 +296,7 @@ test('pagination binds Peer and filters, emits two summaries and expands the ful
   assert.equal(group.loaded, 4)
   assert.deepEqual(group.items.map(hit => hit.seq), [1, 0])
   error(await api.ask('index/query', { ...q, searchId: p1.searchId, cwd: null }, peer), 'stale-result')
+  error(await api.ask('index/query', { ...q, searchId: p1.searchId, field: 'text', offset: 1 }, peer), 'stale-result')
   error(await api.ask('index/query/group', { searchId: p1.searchId, sessionId: 'one' }), 'stale-result')
   error(await api.ask('index/query/group', { searchId: p1.searchId, sessionId: 'missing' }, peer), 'not-found')
 })

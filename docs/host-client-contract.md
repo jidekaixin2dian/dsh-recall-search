@@ -14,6 +14,7 @@
 type Base = { requestId: string|null, generation: Id }
 type Coverage = 'none'|'partial'|'complete'
 type Mode = 'smart'|'exact'|'fuzzy'
+type SearchField = 'title'|'text'|'attachment'
 type Role = 'user'|'assistant'
 type Surface = 'current'|'shadowed'|'log-only'
 type Range = { start: UInt, end: UInt }
@@ -45,6 +46,8 @@ type PreviewPart = Msg & { text: string, start: UInt, end: UInt, totalUtf16: UIn
 
 ### 3.2 索引控制和 Facets
 
+stats、build 和 cancel 通常有 8 秒执行预算。Windows 首次初始化可能需要恢复上次未完成的清空并检查目录权限，此时这三个请求可额外等待最多 15 秒。clear 的预算为 15 秒。搜索预算不随初始化状态改变。
+
 | 端点 | 请求 | 成功值 `value`（均并入 `Base`）与语义 |
 |---|---|---|
 | `index/stats` | `{}` | `Stats`。`state` 按上述 union 从左到右择第一适用状态；可验证旧索引继续受当前范围限制。coverage none 表示无可信基线，partial 表示有已验证子集但仍有待处理/失败，complete 表示当前基线已全部对账。sessions 计已索引且当前可验证的会话，messages 排除标题，eligibleSessions 为全量范围会话数，未确认时为 null。bytes 为经过归属验证的当前索引及 sidecar 占用，未知为 null。storageLocation 只给符号化位置，`reason` 为当前异常错误码或 null。最后成功或部分发布时更新 lastBuildAt。 |
@@ -58,7 +61,7 @@ type PreviewPart = Msg & { text: string, start: UInt, end: UInt, totalUtf16: UIn
 ### 3.3 `index/query` 与展开
 
 ```ts
-type Query = { query: string, mode?: Mode, limit?: UInt, offset?: UInt, searchId?: Id,
+type Query = { query: string, mode?: Mode, field?: SearchField, limit?: UInt, offset?: UInt, searchId?: Id,
   cwd?: string|null, roles?: Role[], since?: Ms, until?: Ms, currentCwd?: string|null }
 type QueryValue = Base & { mode: Mode, searchId: Id|null, coverage: Coverage,
   items: Hit[], groups: Group[], loaded: UInt, hasMore: boolean, nextOffset: UInt|null,
@@ -69,7 +72,9 @@ type ExpandValue = Base & { searchId: Id, sessionId: string, items: Hit[], total
 ```
 
 - `index/query` 默认 smart、limit=20、offset=0。query ≤256 Unicode code points 且 ≤4 KiB UTF-8，拒绝非法 Unicode/NUL，规范化最多 16 个词。全空白查询返回空集合、searchId=null、loaded=0、hasMore=false、nextOffset=null、candidateCapped=false。limit 1–100，offset 0–500。省略 `cwd` 为全部授权工作区，`null` 仅未绑定官方 Workspace，有值取 `workspaceRegistry` 的 canonical path 精确匹配。无对应 workspace 的记录归未绑定，即便原始 header 有 cwd。传入 path 仅作匹配；currentCwd 只在排序同层加轻权重，null/省略/未知均无加权。roles 省略为全部，给出须为 1–2 个不同合法值，OR；since/until 均闭区间，since≤until。带时间筛选时排除时间未知的文档。
-- SQL 对所有分支先应用已授权/无墓碑范围、workspace/role/time，再在去重后的候选上取最多 500 个逻辑文档并探测是否超出。候选未穷尽就置 `candidateCapped:true`，不能据此报全量总数。标题与正文/附件独立验证。只有 title 匹配时返回一条 `kind:'title'`、`seq:null` 命中，按标题 updatedAt 做时间过滤，传了 roles 时不注入 title-only 命中。会话内有正文命中时归并标题匹配与 titleRanges；相应消息命中取 `matchSource:'both'`。只有 content 匹配时为 content，附件名计入 content。
+- 省略 `field` 沿用 v1 的全部位置搜索。指定 `title` 只查会话标题，不能同时传 `roles`。指定 `text` 或 `attachment` 只查对应消息正文或附件名，可按消息发言人筛选，此时标题仅作分组展示，不参与匹配、加权或高亮。旧 Host 会拒绝未知字段，启用新条件需同步升级两端。
+- Client 将自定义日期换算为本地首日零点至末日次日零点前 1 毫秒，可只传一端。早于 Unix 纪元的首日零点按 0 处理。翻页使用首轮确定的时间戳，变更 `field` 或其他语义条件必须重新查询。
+- SQL 对所有分支先应用已授权/无墓碑范围、workspace/role/time/field，再在去重后的候选上取最多 500 个逻辑文档并探测是否超出。候选未穷尽就置 `candidateCapped:true`，不能据此报全量总数。标题与正文/附件独立验证。只有 title 匹配时返回一条 `kind:'title'`、`seq:null` 命中，按标题 updatedAt 做时间过滤，传了 roles 时不注入 title-only 命中。全部位置搜索中，同一会话内的消息和标题都命中时归并标题匹配与 titleRanges，相应消息命中取 `matchSource:'both'`。只有 content 匹配时为 content，附件名计入 content。
 - **模式**。exact 按规范原文的大小写敏感、连续字面子串，只给 `exact`，保留符号和空格。smart 依次为 exact → `phrase`（NFKC、Unicode lowercase、空白合并、汉字之间空格可折叠，不剥离符号）→ `all_terms`（同字段内所有词可无序出现，允许词内子串）→ `partial`（至少一半、至少一个不同词，且未全匹配）→ `fuzzy`。smart 的 fuzzy 层要求近似窗口覆盖整个查询。fuzzy 模式保留前面的匹配层，并在整短语近似之外开启词级近似，同字段至少命中半数查询词、且至少一个词发生编辑，归 fuzzy 层。模糊按规范化 code point 的连续窗口做带相邻换位的编辑距离。每个被比较的查询串长度 1–2 不纠错、3–7 最多 1 次、≥8 最多 2 次。排名层级优先，层内 partial 词覆盖多者优先、fuzzy 距离小者优先，随后才按标题/currentCwd 轻权重、时间（null 最后）、sessionId/seq 稳定打破并列。
 - 初次查询创建绑定 Peer/Profile/generation/语义条件的内存 searchId，TTL 60 秒、每 Peer 最多 8 个。翻页传同一 searchId 与相同 query/mode/filters，limit/offset/requestId 可变，offset>0 必须传 searchId。资格变化或失效返回 `stale-result`，Client 清旧页重搜。`groups` 按最优 hit 排序并分页，每组最多 2 个摘要 hit，`items` 等于本页 `groups.flatMap(g=>g.hits)`。`loaded` 为 `min(可分页总组数,offset+本页组数)`，`hasMore` 仅表示此快照还有组，nextOffset 有更多时为 `offset+本页组数`，否则 null。搜索覆盖与候选上限独立显示。
 - `index/query/group` 用 `Expand` 在原快照中展开单组。默认 limit=20、offset=0，limit 1–100，offset 0–500。只回该组命中页，`totalHits` 为候选验证、去重后的整组命中数，`loaded` 为 `min(totalHits,offset+items.length)`，hasMore/nextOffset 按本组计算。group 不在此快照中用 `not-found`。`candidateCapped` 继承原查询。`elapsedMs` 是 Host 执行时间，含复核和候选计算，不含网络。
