@@ -1,6 +1,6 @@
 {
   "name": "@jidekaixin2dian/dsh-recall-search",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find a message from an earlier DSH session and quote it in your current draft.",
   "type": "module",
   "main": "lib/index.js",
@@ -27,6 +27,7 @@
     "locale/en.json",
     "locale/zh.json",
     "cordis.patch.yml",
+    "CHANGELOG.md",
     "docs/host-client-contract.md",
     "README.md",
     "LICENSE"
@@ -35,7 +36,8 @@
     "lint": "eslint \"lib/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "release:preflight": "node scripts/release-preflight.mjs"
   },
   "keywords": [
     "dsh",
@@ -55,7 +57,7 @@
   },
   "engines": {
     "node": ">=24.0.0",
-    "dsh": "0.2.3-alpha.2"
+    "dsh": "0.2.3-alpha.2 || >=0.3.0-rc.2 <0.4.0-0"
   },
   "dsh": {
     "bundle": {

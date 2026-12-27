@@ -12,7 +12,7 @@ const modules = [
   'live', 'search', 'search-text', 'session-source', 'storage-path', 'worker-client',
 ].map(name => `lib/${name}.js`)
 const locales = ['locale/en.json', 'locale/zh.json']
-const publicFiles = [...modules, ...locales, 'cordis.patch.yml', 'README.md', 'LICENSE', 'docs/host-client-contract.md']
+const publicFiles = [...modules, ...locales, 'cordis.patch.yml', 'README.md', 'LICENSE', 'CHANGELOG.md', 'docs/host-client-contract.md']
 
 function checkProcess(executable, args, label, extra = {}) {
   const result = spawnSync(executable, args, { cwd: root, encoding: 'utf8', windowsHide: true,
@@ -23,9 +23,9 @@ function checkProcess(executable, args, label, extra = {}) {
 
 const manifest = json('package.json')
 assert.equal(manifest.name, '@jidekaixin2dian/dsh-recall-search')
-assert.match(manifest.version, /^0\.1\.0(?:-alpha\.[1-9]\d*)?$/u)
+assert.match(manifest.version, /^0\.2\.0(?:-(?:alpha|beta|rc)\.[1-9]\d*)?$/u)
 assert.equal(manifest.type, 'module')
-assert.equal(manifest.engines.dsh, '0.2.3-alpha.2')
+assert.equal(manifest.engines.dsh, '0.2.3-alpha.2 || >=0.3.0-rc.2 <0.4.0-0')
 assert.deepEqual(manifest.dependencies, {})
 for (const field of ['optionalDependencies', 'peerDependencies', 'bundleDependencies', 'bundledDependencies']) {
   assert.equal(Object.hasOwn(manifest, field), false)
