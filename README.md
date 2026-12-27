@@ -6,11 +6,11 @@
 
 [安装](#安装) · [English](#english-quick-start) · [版本记录](https://github.com/jidekaixin2dian/dsh-recall-search/releases)
 
-![Recall 演示：搜索「验收清单」，左边是两个工作区的结果，右边是所选消息和前后文。图中使用示例会话。](https://raw.githubusercontent.com/jidekaixin2dian/dsh-recall-search/v0.1.0/docs/images/recall-preview.png)
+![Recall 演示：搜索「验收清单」，左边是两个工作区的结果，右边是所选消息和前后文。图中使用示例会话。](https://raw.githubusercontent.com/jidekaixin2dian/dsh-recall-search/v0.2.0/docs/images/recall-preview.png)
 
 ## 安装
 
-当前正式版为 [0.1.0](https://www.npmjs.com/package/@jidekaixin2dian/dsh-recall-search/v/0.1.0)，适配 **DSH 0.2.3-alpha.2**。
+当前正式版为 [0.2.0](https://www.npmjs.com/package/@jidekaixin2dian/dsh-recall-search/v/0.2.0)，适配 **DSH 0.2.3-alpha.2** 与 **DSH 0.3.0-rc.2 起的 0.3.x**。
 
 **Desktop**：打开「插件」→「安装第三方插件」，粘贴下面的地址。安装完成后点「立即启用」。
 
@@ -21,7 +21,7 @@ github:jidekaixin2dian/dsh-recall-search
 **Web**：使用 Node.js 24，在运行 DSH Web 的机器上执行下面的命令，然后重启 DSH Web。命令中的 `web` 是安装目标；如果你用的是自己命名的 Profile，就换成它的名字。
 
 ```sh
-dsh plugin --profile web add @jidekaixin2dian/dsh-recall-search@0.1.0 --registry=https://registry.npmjs.org
+dsh plugin --profile web add @jidekaixin2dian/dsh-recall-search@0.2.0 --registry=https://registry.npmjs.org
 ```
 
 也可以改用 GitHub 安装，任选一种即可：
@@ -40,7 +40,7 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 
 ### 用位置和日期缩小范围
 
-以下功能在源码版中提供，npm 0.1.0 尚未包含。升级时请一起更新 Host 和 Client，已有索引可继续使用。
+这些筛选用到新的 Host 和 Client 接口，升级时请一起更新；已有索引可继续使用。
 
 例如，想找上个月收到的 `验收清单.xlsx`，可以搜 `验收清单`，打开「筛选」，把「搜索位置」切到「附件名」，再用「自定义日期」选上个月的首日和末日。点开命中后，预览会标出匹配的文件名。引用仍只取该条消息的正文。
 
@@ -70,11 +70,11 @@ dsh plugin --profile web add github:jidekaixin2dian/dsh-recall-search
 
 Recall finds an old DSH message across workspaces in the same profile and lets you quote it in another conversation. Search a title, message, or attachment name, then open a result to read the surrounding exchange.
 
-- **Install:** For DSH `0.2.3-alpha.2`, open **Plugins → Install a third-party plugin** in Desktop, enter `github:jidekaixin2dian/dsh-recall-search`, and select **Enable now**. On Web, use Node.js 24, run the [npm command above](#安装) for your profile, and restart DSH Web.
+- **Install:** For DSH `0.2.3-alpha.2` or `0.3.x` starting at `0.3.0-rc.2`, open **Plugins → Install a third-party plugin** in Desktop, enter `github:jidekaixin2dian/dsh-recall-search`, and select **Enable now**. On Web, use Node.js 24, run the [npm command above](#安装) for your profile, and restart DSH Web.
 - **Quote:** Open the conversation you want to write in, then go to **Settings → Recall** and select **Open Recall Search**. You can also click **Recall** in the sidebar. If another plugin uses the bottom of the sidebar, Recall moves below **New session**. Search for a word you remember and open a matching message. Long messages open near the match. Quote the whole message, or highlight just the passage you need. It goes into your draft without sending it.
 - **Missing results?** Check coverage in **Settings → Recall** or in the search panel's **Index & Privacy**. The settings page links to the project and issue tracker. Start an incremental sync if the index is empty or paused. Clearing the index keeps your conversations and pauses future indexing.
 
-**Filters in the source build** are available when you update both Host and Client. The npm 0.1.0 release predates these options. You can keep your existing index.
+**Filters** need the updated Host and Client together. You can keep your existing index.
 
 Open **Filters → Search in** to search only session titles, message text, or attachment names. Title searches use the title update time and temporarily suspend the speaker filter. **Custom dates** includes both local calendar days and accepts either end on its own. Select **Load more workspaces** to go beyond the first 100. Matching filenames are highlighted in the preview. Quoting inserts only the message text.
 

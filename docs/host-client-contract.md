@@ -1,6 +1,6 @@
 # DSH Recall Search Host–Client 冻结契约 v1
 
-适用 Host 为 DSH 0.2.3-alpha.2。H/ 指该版本安装包中的 @deepseek-ai 包根。
+适用 Host 为 DSH 0.2.3-alpha.2 与 DSH 0.3.0-rc.2 起的 0.3.x。H/ 指对应版本安装包中的 @deepseek-ai 包根。0.2.0 起未使用任何被 0.3.x 移除或重命名的 Host/Client 接口；Host 仍只依赖 `webServer`、`connection.rpc`、`sessionQuery`、`sessionPersistence`、`workspaceRegistry`、`profileContext` 与 `session/*` 事件，Client 仍只依赖 `slots`、`sessions`、`layout`、`uiWorkspace`、`connection`、`locale`、`shortcuts` 与 `react`/`react-dom`。
 
 
 ### 3.1 传输、域和通用类型

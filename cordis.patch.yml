@@ -1,4 +1,4 @@
-# Mount under the DSH 0.2.3-alpha.2 profile, which supplies the Host services.
+# Mount under DSH 0.2.3-alpha.2 or DSH 0.3.0-rc.2+ (0.3.x), which supply the Host services.
 - insert:
     - id: dsh-recall-search
       name: '@jidekaixin2dian/dsh-recall-search'
